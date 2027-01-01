@@ -12,7 +12,9 @@ Não é um produto oficial nem tem ligação com ele, e não emula o equipamento
 
 ## Usar no Reaper
 - Coloque por último no master, com o fader do master em 0 dB.
-- A mix deve chegar com picos por volta de -6 dBFS, sem limiter no master.
+- Tire qualquer limiter que esteja antes dele no master.
+- Toque o trecho mais pesado por uns 5 segundos e clique em **Calibrar entrada**. Sem isso, uma mix
+  baixa não chega a acionar o compressor, o clipper nem os controles dinâmicos.
 - Escolha um preset, toque o trecho mais pesado e ajuste **Volume** olhando Clipper e Limiter.
   Ponto de partida sugerido: até uns 3 dB no clipper e 1 dB no limiter. Se a caixa perder ataque, volte.
 - **Volume igualado** compara sem o ganho de volume enganar o ouvido. **Desligue antes de renderizar.**

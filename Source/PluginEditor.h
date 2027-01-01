@@ -43,6 +43,7 @@ struct Panel : juce::Component
     AbissalProcessor& proc;
     juce::OwnedArray<Section> sections;
     juce::ComboBox presets;
+    juce::TextButton calibrate { "Calibrar entrada" };
     juce::ToggleButton bypass { "Bypass" }, match { "Volume igualado" };
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAtt, matchAtt;
     Meters meters;

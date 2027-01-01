@@ -77,6 +77,18 @@ int main (int argc, char** argv)
         { const float x = a * (float) std::sin (2 * juce::MathConstants<double>::pi * 1000 * i / 48000.0); m.push (x, x); }
         check (std::abs (m.integrated + 23.0f) < 0.2f, "medidor LUFS " + juce::String (m.integrated, 2));
     }
+    for (float peakDb : { -1.0f, -6.0f, -12.0f, -18.0f })
+    {
+        auto in = music (48000, 48000 * 8);
+        in.applyGain (juce::Decibels::decibelsToGain (peakDb) / in.getMagnitude (0, in.getNumSamples()));
+        AbissalProcessor p; p.applyPreset (1); p.prepareToPlay (48000, 512); run (p, in, 512);
+        const bool did = p.calibrateInput(); run (p, in, 512);
+        check (did && p.mComp > 0.5f && p.mClip > 0.3f && p.mHarsh > 0.3f,
+               "calibrado, pico " + juce::String (peakDb, 0) + "  entrada " + juce::String (p.apvts.getRawParameterValue ("input")->load(), 1)
+               + "  saida " + juce::String (p.mOut.load(), 1) + " LUFS  grave " + juce::String (p.mLow.load(), 1)
+               + " aspereza " + juce::String (p.mHarsh.load(), 1) + " comp " + juce::String (p.mComp.load(), 1)
+               + " clip " + juce::String (p.mClip.load(), 1) + " lim " + juce::String (p.mLim.load(), 1));
+    }
     if (argc > 1)
     {
         AbissalProcessor p; p.applyPreset (1); p.prepareToPlay (48000, 512); run (p, music (48000, 48000 * 5), 512);

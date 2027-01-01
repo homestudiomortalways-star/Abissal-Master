@@ -159,7 +159,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout AbissalProcessor::layout()
 
     b ("bypass", "Bypass", false);
     b ("match",  "Volume igualado", false);
-    f ("input",  "Entrada", -12, 12, 0, "dB");
+    f ("input",  "Entrada", -24, 24, 0, "dB");
 
     b ("cleanOn", "Limpeza", true);
     f ("hpf",    "Corte grave", 15, 60, 25, "Hz", 1);
@@ -204,11 +204,11 @@ void AbissalProcessor::applyPreset (int index)
     static const char* ids[] = { "hpf","mud","lowdyn","harsh","low","mid","pres","air","thresh","ratio",
                                  "attack","release","compmix","sat","width","monobass","push","shave","soft","ceiling" };
     static const float v[5][20] = {
-        { 25,-1.5f,2,2,   0.5f,-0.5f,0.5f,1.0f, -14,2.0f,30,150,100, 20,105,100, 4.0f,0.5f,25,-1.0f },
-        { 28,-2.0f,3,2.5f,1.0f,-1.0f,1.0f,1.0f, -15,2.0f,30,120,100, 25,108,110, 6.5f,0.5f,20,-0.2f },
-        { 25,-1.0f,2,1.5f,1.0f, 0.5f,0.0f,0.0f, -12,1.6f,40,200, 80, 35,100, 90, 3.0f,0.8f,50,-1.0f },
-        { 30,-1.5f,1,3.0f,0.0f,-0.5f,0.0f,0.5f, -12,1.6f,50,250, 70, 30,112, 90, 2.5f,0.8f,45,-1.0f },
-        { 22,-1.0f,2,2.0f,0.5f,-0.5f,0.5f,1.5f, -14,1.5f,40,200, 85, 12,112, 90, 3.0f,1.0f,30,-1.0f } };
+        { 28,-2.5f,3,3,   1.0f,-1.0f,1.0f,1.5f, -14,2.0f,30,150,100, 30,110,100, 5.0f,0.5f,25,-1.0f },
+        { 30,-3.0f,4,3.5f,2.0f,-2.0f,1.5f,2.0f, -16,2.5f,30,120,100, 35,118,120, 7.0f,0.8f,20,-0.2f },
+        { 28,-1.5f,3,2.5f,2.0f, 1.0f,0.5f,-0.5f,-14,2.0f,40,200, 90, 55,100, 90, 4.0f,0.8f,50,-1.0f },
+        { 35,-2.5f,2,4.0f,0.0f,-1.0f,0.5f,1.5f, -14,2.0f,50,250, 80, 45,125, 90, 4.0f,0.8f,45,-1.0f },
+        { 25,-2.0f,3,3.0f,1.0f,-1.0f,1.0f,2.0f, -15,1.7f,40,200, 90, 20,122, 90, 4.0f,1.0f,30,-1.0f } };
 
     index = juce::jlimit (0, 4, index);
     for (int i = 0; i < 20; ++i)
@@ -218,6 +218,18 @@ void AbissalProcessor::applyPreset (int index)
         p->setValueNotifyingHost (p->convertTo0to1 (v[index][i]));
         p->endChangeGesture();
     }
+}
+
+bool AbissalProcessor::calibrateInput()
+{
+    const float in = mIn.load();
+    if (in < -50.0f) return false;          // sem audio tocando
+    auto* p = apvts.getParameter ("input");
+    p->beginChangeGesture();
+    p->setValueNotifyingHost (p->convertTo0to1 (juce::jlimit (-24.0f, 24.0f, targetLufs - in)));
+    p->endChangeGesture();
+    resetMeters = true;
+    return true;
 }
 
 //============================================================ Processador

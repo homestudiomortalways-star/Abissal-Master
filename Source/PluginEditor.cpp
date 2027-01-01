@@ -83,6 +83,14 @@ Panel::Panel (AbissalProcessor& p) : proc (p), meters (p)
     presets.setTextWhenNothingSelected ("Escolher preset...");
     presets.onChange = [this] { if (presets.getSelectedId() > 0) proc.applyPreset (presets.getSelectedId() - 1); };
     addAndMakeVisible (presets); addAndMakeVisible (bypass); addAndMakeVisible (match); addAndMakeVisible (meters);
+    calibrate.setColour (juce::TextButton::buttonColourId, col::accent);
+    calibrate.setColour (juce::TextButton::textColourOffId, col::bg);
+    calibrate.onClick = [this]
+    {
+        calibrate.setButtonText (proc.calibrateInput() ? "Calibrar entrada"
+                                                       : juce::String::fromUTF8 ("Toque a música antes"));
+    };
+    addAndMakeVisible (calibrate);
     bypassAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (p.apvts, "bypass", bypass);
     matchAtt  = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (p.apvts, "match", match);
 }
@@ -94,7 +102,9 @@ void Panel::paint (juce::Graphics& g)
     g.fillAll (col::bg);
     g.setColour (col::accent);
     g.setFont (juce::FontOptions (26.0f, juce::Font::bold));
-    g.drawText ("ABISSAL MASTER", 16, 10, 320, 40, juce::Justification::centredLeft);
+    g.drawText ("ABISSAL MASTER", 16, 10, 260, 40, juce::Justification::centredLeft);
+    g.setColour (col::dim); g.setFont (juce::FontOptions (13.0f));
+    g.drawText ("v1.1", 262, 14, 40, 34, juce::Justification::centredLeft);
 
     for (int i = 0; i < sections.size(); ++i)
     {
@@ -110,6 +120,7 @@ void Panel::paint (juce::Graphics& g)
 void Panel::resized()
 {
     presets.setBounds (356, 17, 240, 28);
+    calibrate.setBounds (608, 17, 130, 28);
     match.setBounds (750, 17, 160, 28);
     bypass.setBounds (920, 17, 90, 28);
 
@@ -162,6 +173,15 @@ void Meters::paint (juce::Graphics& g)
     bar ("Compressor",    proc.mComp,  6);
     bar ("Clipper",       proc.mClip,  6);
     bar ("Limiter",       proc.mLim,   4);
+
+    // avisa quando a cadeia esta recebendo pouco sinal para atuar
+    const float in = proc.mIn.load();
+    const float after = in + proc.apvts.getRawParameterValue ("input")->load();
+    if (in > -50.0f && after < AbissalProcessor::targetLufs - 3.0f)
+    {
+        g.setColour (col::hot); g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+        g.drawFittedText ("Entrada baixa: clique em\nCalibrar entrada", 10, y + 4, 176, 40, juce::Justification::centred, 2);
+    }
 
     g.setColour (col::dim); g.setFont (juce::FontOptions (11.0f));
     g.drawText ("Clique aqui para zerar", 14, getHeight() - 24, 170, 16, juce::Justification::centred);

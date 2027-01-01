@@ -81,6 +81,9 @@ public:
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     void applyPreset (int index);
     static juce::StringArray presetNames();
+    // ajusta a Entrada para a cadeia receber o nivel para o qual foi calibrada
+    static constexpr float targetLufs = -10.0f;
+    bool calibrateInput();
 
     juce::AudioProcessorValueTreeState apvts;
 
